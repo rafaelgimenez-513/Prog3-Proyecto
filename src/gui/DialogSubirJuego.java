@@ -39,6 +39,7 @@ public class DialogSubirJuego extends JDialog {
     private JTextField txtPeso;
     private JComboBox<Categoria> comboCategoria;
     private Icon iconoSeleccionado;
+    private String rutaIconoSeleccionado = null;
     private File archivoImagenOriginal;
     private Usuario desarrollador;
     private Juego juegoCreado;
@@ -224,7 +225,11 @@ public class DialogSubirJuego extends JDialog {
     public Juego getJuegoCreado() {
         return juegoCreado;
     }
-    
+
+    public String getRutaIcono() {
+        return rutaIconoSeleccionado;
+    }
+
     private File copiarImagenAResources(File archivoOrigen) {
         try {
             File carpetaDestino = new File("resources/images");
@@ -236,14 +241,15 @@ public class DialogSubirJuego extends JDialog {
 
             if (!origen.toAbsolutePath().equals(destino.toAbsolutePath())) {
                 Files.copy(origen, destino, StandardCopyOption.REPLACE_EXISTING);
-                File archivoCopiado = destino.toFile();
-                archivoCopiado.deleteOnExit();
-                return archivoCopiado;
             }
 
+            this.rutaIconoSeleccionado = "resources/images/" + archivoOrigen.getName();
             return destino.toFile();
         } catch (IOException e) {
-            e.printStackTrace();
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo copiar la imagen del icono: " + e.getMessage(),
+                    "Error al guardar icono",
+                    JOptionPane.ERROR_MESSAGE);
             return archivoOrigen;
         }
     }

@@ -27,6 +27,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
+import db.GestorBD;
 import domain.Juego;
 import domain.Usuario;
 
@@ -37,6 +38,7 @@ public class PanelTienda extends JPanel {
     private Usuario usuarioActual;
     private List<Juego> listaJuegos;
     private List<Juego> juegosMostrados;
+    private GestorBD gestorBD;
 
     private JTable tabla;
     private DefaultTableModel modelo;
@@ -49,9 +51,10 @@ public class PanelTienda extends JPanel {
     private boolean descargando = false;
     private Runnable onDescargaCompletada;
 
-    public PanelTienda(Usuario usuarioActual, List<Juego> listaJuegos) {
+    public PanelTienda(Usuario usuarioActual, List<Juego> listaJuegos, GestorBD gestorBD) {
         this.usuarioActual = usuarioActual;
         this.listaJuegos = listaJuegos;
+        this.gestorBD = gestorBD;
         this.juegosMostrados = new ArrayList<>();
 
         setLayout(new BorderLayout(10, 10));
@@ -291,6 +294,8 @@ public class PanelTienda extends JPanel {
                 SwingUtilities.invokeLater(() -> {
                     usuarioActual.agregarJuegoBiblioteca(juegoSeleccionado);
                     juegoSeleccionado.setVentas(juegoSeleccionado.getVentas() + 1);
+                    gestorBD.agregarJuegoABiblioteca(usuarioActual.getNombre(), juegoSeleccionado.getNombre());
+                    gestorBD.actualizarEstadisticasJuego(juegoSeleccionado);
 
                     descargando = false;
                     btnDescargar.setEnabled(true);

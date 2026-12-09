@@ -22,7 +22,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-
+import db.GestorBD;
 import domain.Juego;
 import domain.Usuario;
 
@@ -31,6 +31,7 @@ public class PanelBiblioteca extends JPanel {
     private static final long serialVersionUID = 1L;
 
     private Usuario usuarioActual;
+    private GestorBD gestorBD;
     private List<Juego> juegosBiblioteca;
 
     private JTable tabla;
@@ -42,8 +43,9 @@ public class PanelBiblioteca extends JPanel {
     private JTextField txtFiltro;
     private JComboBox<String> comboFiltroCategoria;
 
-    public PanelBiblioteca(Usuario usuarioActual) {
+    public PanelBiblioteca(Usuario usuarioActual, GestorBD gestorBD) {
         this.usuarioActual = usuarioActual;
+        this.gestorBD = gestorBD;
         this.juegosBiblioteca = new ArrayList<>();
 
         setLayout(new BorderLayout(10, 10));
@@ -212,6 +214,7 @@ public class PanelBiblioteca extends JPanel {
         Juego juego = juegosBiblioteca.get(filaModelo);
 
         juego.setJugadoresSimultaneos(juego.getJugadoresSimultaneos() + 1);
+        gestorBD.actualizarEstadisticasJuego(juego);
 
         JOptionPane.showMessageDialog(this,
                 "Iniciando \"" + juego.getNombre() + "\"...\nJugadores activos ahora: " + juego.getJugadoresSimultaneos(),
@@ -240,6 +243,7 @@ public class PanelBiblioteca extends JPanel {
 
         if (confirm == JOptionPane.YES_OPTION) {
             usuarioActual.eliminarJuegoBiblioteca(juego);
+            gestorBD.eliminarJuegoDeBiblioteca(usuarioActual.getNombre(), juego.getNombre());
             actualizarTabla();
 
             if (onBibliotecaModificada != null) {

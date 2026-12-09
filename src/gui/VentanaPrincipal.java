@@ -22,6 +22,7 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
+import db.GestorBD;
 import domain.Juego;
 import domain.TipoUsuario;
 import domain.Usuario;
@@ -33,6 +34,7 @@ public class VentanaPrincipal extends JFrame {
     private Usuario usuario;
     private List<Usuario> listaUsuarios;
     private List<Juego> listaJuegos;
+    private GestorBD gestorBD;
     private JTabbedPane tabbedPane;
 
     private PanelTienda panelTienda;
@@ -41,10 +43,13 @@ public class VentanaPrincipal extends JFrame {
     private PanelAdministrador panelAdmin;
     private DefaultTableModel modeloMisSubidas;
 
-    public VentanaPrincipal(Usuario usuario, List<Usuario> listaUsuarios, List<Juego> juegos) {
+	
+
+    public VentanaPrincipal(Usuario usuario, List<Usuario> listaUsuarios, List<Juego> juegos, GestorBD gestorBD) {
         this.usuario = usuario;
         this.listaUsuarios = listaUsuarios;
         this.listaJuegos = juegos;
+        this.gestorBD = gestorBD;
 
         setTitle("STEAM - " + usuario.getNombre() + " (" + usuario.getTipoUsuario() + ")");
         setSize(1000, 700);
@@ -68,7 +73,7 @@ public class VentanaPrincipal extends JFrame {
 
         JButton btnPerfil = new JButton("Mi Perfil");
         TemaSteam.estilizarBoton(btnPerfil, TemaSteam.FONDO_TARJETA);
-        btnPerfil.addActionListener(e -> new PerfilDialog(this, usuario, listaJuegos).setVisible(true));
+        btnPerfil.addActionListener(e -> new PerfilDialog(this, usuario, listaJuegos, gestorBD).setVisible(true));
 
         JButton btnCerrarSesion = new JButton("Cerrar sesión");
         TemaSteam.estilizarBoton(btnCerrarSesion, TemaSteam.ROJO_PELIGRO);
@@ -88,8 +93,8 @@ public class VentanaPrincipal extends JFrame {
         tabbedPane.setFont(new Font("SansSerif", Font.BOLD, 13));
 
         if (usuario.getTipoUsuario() == TipoUsuario.CLIENTE) {
-            panelTienda = new PanelTienda(usuario, listaJuegos);
-            panelBiblioteca = new PanelBiblioteca(usuario);
+            panelTienda = new PanelTienda(usuario, listaJuegos, gestorBD);
+            panelBiblioteca = new PanelBiblioteca(usuario, gestorBD);
             panelRanking = new PanelRanking(listaJuegos);
 
             panelTienda.setOnDescargaCompletada(() -> {
@@ -104,8 +109,8 @@ public class VentanaPrincipal extends JFrame {
 
         } else if (usuario.getTipoUsuario() == TipoUsuario.DESARROLLADOR) {
             JPanel panelDev = crearPanelDesarrollador();
-            panelTienda = new PanelTienda(usuario, listaJuegos);
-            panelBiblioteca = new PanelBiblioteca(usuario);
+            panelTienda = new PanelTienda(usuario, listaJuegos, gestorBD);
+            panelBiblioteca = new PanelBiblioteca(usuario, gestorBD);
             panelRanking = new PanelRanking(listaJuegos);
 
             panelTienda.setOnDescargaCompletada(() -> {
@@ -120,7 +125,7 @@ public class VentanaPrincipal extends JFrame {
             tabbedPane.addTab("  RANKING TOP  ", panelRanking);
 
         } else if (usuario.getTipoUsuario() == TipoUsuario.ADMINISTRADOR) {
-            panelAdmin = new PanelAdministrador(listaJuegos);
+            panelAdmin = new PanelAdministrador(listaJuegos, gestorBD);
             panelRanking = new PanelRanking(listaJuegos);
 
             tabbedPane.addTab("  ADMINISTRADOR  ", panelAdmin);
@@ -154,7 +159,7 @@ public class VentanaPrincipal extends JFrame {
 
         if (confirm == JOptionPane.YES_OPTION) {
             dispose();
-            abrirLogin(listaUsuarios, listaJuegos);
+            abrirLogin(listaUsuarios, listaJuegos, gestorBD);
         }
     }
 
@@ -211,9 +216,16 @@ public class VentanaPrincipal extends JFrame {
             dialog.setVisible(true);
             Juego nuevo = dialog.getJuegoCreado();
             if (nuevo != null) {
-                listaJuegos.add(nuevo);
-                actualizarTablaDesarrollador();
-                JOptionPane.showMessageDialog(this, "\"" + nuevo.getNombre() + "\" publicado en la tienda.");
+            	if (gestorBD.insertarJuego(nuevo, dialog.getRutaIcono())) {
+                    listaJuegos.add(nuevo);
+                    actualizarTablaDesarrollador();
+                    JOptionPane.showMessageDialog(this, "\"" + nuevo.getNombre() + "\" publicado en la tienda.");
+                } else {
+                    JOptionPane.showMessageDialog(this,
+                            "No se pudo guardar el juego (es posible que ya exista uno con ese nombre).",
+                            "Aviso",
+                            JOptionPane.WARNING_MESSAGE);
+                }
             }
         });
 
@@ -236,13 +248,13 @@ public class VentanaPrincipal extends JFrame {
             }
         }
     }
-    public static void abrirLogin(List<Usuario> listaUsuarios, List<Juego> listaJuegos) {
+    public static void abrirLogin(List<Usuario> listaUsuarios, List<Juego> listaJuegos, GestorBD gestorBD) {
         IniciarSesion login = new IniciarSesion(null, listaUsuarios);
         login.setVisible(true);
 
         Usuario logueado = login.getUsuarioLogueado();
         if (logueado != null) {
-            VentanaPrincipal ventana = new VentanaPrincipal(logueado, listaUsuarios, listaJuegos);
+            VentanaPrincipal ventana = new VentanaPrincipal(logueado, listaUsuarios, listaJuegos, gestorBD);
             ventana.setVisible(true);
         } else {
             System.exit(0);

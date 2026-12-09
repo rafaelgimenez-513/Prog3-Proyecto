@@ -39,6 +39,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
+import db.GestorBD;
 import domain.Categoria;
 import domain.Juego;
 import domain.TipoUsuario;
@@ -50,13 +51,15 @@ public class PerfilDialog extends JDialog {
 
     private Usuario usuario;
     private List<Juego> listaJuegos;
+    private GestorBD gestorBD;
     private JLabel lblAvatar;
     private JTextArea txtBiografia;
 
-    public PerfilDialog(Frame parent, Usuario usuario, List<Juego> listaJuegos) {
+    public PerfilDialog(Frame parent, Usuario usuario, List<Juego> listaJuegos, GestorBD gestorBD) {
         super(parent, "Perfil de Steam - " + usuario.getNombre(), true);
         this.usuario = usuario;
         this.listaJuegos = listaJuegos;
+        this.gestorBD = gestorBD;
 
         setSize(580, 620);
         setResizable(false);
@@ -182,6 +185,7 @@ public class PerfilDialog extends JDialog {
         comboEstado.addActionListener(e -> {
             String sel = (String) comboEstado.getSelectedItem();
             usuario.setEstadoConexion(sel);
+            gestorBD.actualizarPerfilUsuario(usuario, null);
             if ("En línea".equals(sel)) {
                 lblPunto.setForeground(new Color(102, 192, 244));
             } else if ("Ausente".equals(sel)) {
@@ -218,6 +222,7 @@ public class PerfilDialog extends JDialog {
         btnGuardarBio.setFocusPainted(false);
         btnGuardarBio.addActionListener(e -> {
             usuario.setBiografia(txtBiografia.getText().trim());
+            gestorBD.actualizarPerfilUsuario(usuario, null);
             JOptionPane.showMessageDialog(this, "Biografía actualizada correctamente.");
         });
 
@@ -458,6 +463,7 @@ public class PerfilDialog extends JDialog {
 
             Image escalada = img.getImage().getScaledInstance(76, 76, Image.SCALE_SMOOTH);
             usuario.setAvatar(new ImageIcon(escalada));
+            gestorBD.actualizarPerfilUsuario(usuario, "resources/images/" + origen.getName());
             actualizarVisualAvatar();
         }
     }
@@ -491,6 +497,7 @@ public class PerfilDialog extends JDialog {
             }
 
             usuario.setContraseña(nueva);
+            gestorBD.actualizarPerfilUsuario(usuario, null);
             JOptionPane.showMessageDialog(this, "Contraseña cambiada con éxito.");
         }
     }

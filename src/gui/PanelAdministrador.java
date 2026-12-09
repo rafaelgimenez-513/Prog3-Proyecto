@@ -16,6 +16,7 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
+import db.GestorBD;
 import domain.Juego;
 
 public class PanelAdministrador extends JPanel {
@@ -23,11 +24,13 @@ public class PanelAdministrador extends JPanel {
     private static final long serialVersionUID = 1L;
 
     private List<Juego> listaJuegos;
+    private GestorBD gestorBD;
     private JTable tabla;
     private DefaultTableModel modelo;
 
-    public PanelAdministrador(List<Juego> listaJuegos) {
+    public PanelAdministrador(List<Juego> listaJuegos, GestorBD gestorBD) {
         this.listaJuegos = listaJuegos;
+        this.gestorBD = gestorBD;
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 18, 15, 18));
@@ -114,6 +117,7 @@ public class PanelAdministrador extends JPanel {
 
         if (respuesta == JOptionPane.YES_OPTION) {
             listaJuegos.remove(juego);
+            gestorBD.eliminarJuego(juego.getNombre());
             actualizarTabla();
 
             JOptionPane.showMessageDialog(
