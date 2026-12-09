@@ -32,7 +32,6 @@ public class GestorBD {
         }
     }
 
-    // Abrir conexión con SQLite
     
     private Connection conectar() throws SQLException {
         Connection conn = DriverManager.getConnection(URL_DB);
@@ -42,9 +41,6 @@ public class GestorBD {
         return conn;
     }
 
-    /**
-     * 1. CREACIÓN DE TABLAS (usuarios, juegos y biblioteca relacionada con ambas).
-     */
     public void crearTablas() {
         String sqlUsuarios = "CREATE TABLE IF NOT EXISTS usuarios ("
                 + "nombre TEXT PRIMARY KEY, "
@@ -83,8 +79,6 @@ public class GestorBD {
             mostrarError("Error al crear las tablas en la base de datos SQLite", e);
         }
     }
-
-    // Inserción de datos
 
     public boolean insertarUsuario(Usuario u, String rutaAvatar) {
         String sql = "INSERT OR IGNORE INTO usuarios "
@@ -141,7 +135,6 @@ public class GestorBD {
         }
     }
 
-    //  Consulta de datos
     public List<Usuario> obtenerTodosLosUsuarios() {
         List<Usuario> usuarios = new ArrayList<>();
         String sql = "SELECT nombre, contrasena, tipo_usuario, biografia, estado_conexion, ruta_avatar FROM usuarios";
@@ -207,7 +200,6 @@ public class GestorBD {
         return juegos;
     }
 
-    //Cargar en memoria la biblioteca los usuarios
     public void cargarBibliotecasUsuarios(List<Usuario> usuarios, List<Juego> juegos) {
         Map<String, Usuario> mapaUsuarios = new HashMap<>();
         for (Usuario u : usuarios) {
@@ -237,7 +229,6 @@ public class GestorBD {
         }
     }
 
-    // Modificación de datos
     public boolean actualizarPerfilUsuario(Usuario u, String nuevaRutaAvatar) {
         String sql = (nuevaRutaAvatar != null)
                 ? "UPDATE usuarios SET contrasena = ?, biografia = ?, estado_conexion = ?, ruta_avatar = ? WHERE nombre = ?"
@@ -276,7 +267,6 @@ public class GestorBD {
         }
     }
 
-    // Borrado de datos
 
     public boolean eliminarJuego(String nombreJuego) {
         String sql = "DELETE FROM juegos WHERE nombre = ?";
@@ -306,7 +296,6 @@ public class GestorBD {
     }
 
  
-    // Inicializacion de datos y otras utilidades (Generadas con IAG)
 
     public boolean hayUsuariosRegistrados() {
         String sql = "SELECT COUNT(*) FROM usuarios";
