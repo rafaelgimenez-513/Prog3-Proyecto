@@ -1,7 +1,9 @@
+
 package gui;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -24,6 +26,7 @@ public class PanelAdministrador extends JPanel {
     private static final long serialVersionUID = 1L;
 
     private List<Juego> listaJuegos;
+    private List<Juego> juegosMostrados = new ArrayList<Juego>();
     private GestorBD gestorBD;
     private JTable tabla;
     private DefaultTableModel modelo;
@@ -81,15 +84,20 @@ public class PanelAdministrador extends JPanel {
 
     public void actualizarTabla() {
         modelo.setRowCount(0);
+        juegosMostrados.clear();
 
         for (Juego juego : listaJuegos) {
-            modelo.addRow(new Object[] {
-                    juego.getNombre(),
-                    juego.getCategoria(),
-                    juego.getPeso(),
-                    juego.getDesarrollador().getNombre(),
-                    juego.getVentas()
-            });
+            if (juego.isDisponible()) {
+                juegosMostrados.add(juego);
+
+                modelo.addRow(new Object[] {
+                        juego.getNombre(),
+                        juego.getCategoria(),
+                        juego.getPeso(),
+                        juego.getDesarrollador().getNombre(),
+                        juego.getVentas()
+                });
+            }
         }
     }
 
@@ -106,7 +114,7 @@ public class PanelAdministrador extends JPanel {
         }
 
         int filaModelo = tabla.convertRowIndexToModel(fila);
-        Juego juego = listaJuegos.get(filaModelo);
+        Juego juego = juegosMostrados.get(filaModelo);
 
         int respuesta = JOptionPane.showConfirmDialog(
                 this,
@@ -116,15 +124,23 @@ public class PanelAdministrador extends JPanel {
                 JOptionPane.WARNING_MESSAGE);
 
         if (respuesta == JOptionPane.YES_OPTION) {
-            listaJuegos.remove(juego);
-            gestorBD.eliminarJuego(juego.getNombre());
-            actualizarTabla();
+            if (gestorBD.eliminarJuego(juego.getNombre())) {
+                juego.setDisponible(false);
+                actualizarTabla();
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Videojuego eliminado correctamente.",
-                    "Eliminado",
-                    JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Videojuego retirado del catálogo. Seguirá en las bibliotecas como NO DISPONIBLE.",
+                        "Eliminado",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "No se ha podido retirar el videojuego.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 }
+

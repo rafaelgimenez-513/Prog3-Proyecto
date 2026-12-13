@@ -10,6 +10,7 @@ public class Juego {
     private Usuario desarrollador;
     private int jugadoresSimultaneos;
     private int ventas;
+    private boolean disponible = true;
     public Juego(Icon icono, String nombre, double peso, Categoria categoria, Usuario desarrollador,
             int jugadoresSimultaneos, int ventas) {
         super();
@@ -62,6 +63,13 @@ public class Juego {
     }
     public void setVentas(int ventas) {
         this.ventas = ventas;
+    }
+    public boolean isDisponible() {
+        return disponible;
+    }
+
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
     }
     @Override
     public String toString() {

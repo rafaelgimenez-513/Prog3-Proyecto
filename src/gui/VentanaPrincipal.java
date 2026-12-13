@@ -241,7 +241,8 @@ public class VentanaPrincipal extends JFrame {
     private void actualizarTablaDesarrollador() {
         modeloMisSubidas.setRowCount(0);
         for (Juego j : listaJuegos) {
-            if (j.getDesarrollador() != null && j.getDesarrollador().equals(usuario)) {
+            if (j.isDisponible() && j.getDesarrollador() != null
+                    && j.getDesarrollador().equals(usuario))  {
                 modeloMisSubidas.addRow(new Object[] {
                         j.getIcono(), j.getNombre(), j.getCategoria(), j.getPeso(), j.getVentas()
                 });

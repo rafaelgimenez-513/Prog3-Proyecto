@@ -1,3 +1,4 @@
+
 package gui;
 
 import java.awt.BorderLayout;
@@ -58,7 +59,7 @@ public class PanelBiblioteca extends JPanel {
 
         JLabel lblTitulo = new JLabel("MI BIBLIOTECA", SwingConstants.LEFT);
         TemaSteam.estilizarTitulo(lblTitulo);
-        
+
         JPanel panelFiltro = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         TemaSteam.estilizarPanel(panelFiltro);
 
@@ -88,7 +89,9 @@ public class PanelBiblioteca extends JPanel {
         JLabel lblCategoria = new JLabel("Categoría: ");
         TemaSteam.estilizarLabel(lblCategoria);
 
-        comboFiltroCategoria = new JComboBox<>(new String[] { "Todas", "JUEGO", "REDES" });
+        comboFiltroCategoria = new JComboBox<>(
+                new String[] { "Todas", "JUEGO", "REDES" });
+
         TemaSteam.estilizarCombo(comboFiltroCategoria);
         comboFiltroCategoria.addActionListener(e -> actualizarTabla());
 
@@ -97,22 +100,36 @@ public class PanelBiblioteca extends JPanel {
         panelFiltro.add(lblCategoria);
         panelFiltro.add(comboFiltroCategoria);
 
-        lblContador = new JLabel("0 aplicaciones instaladas", SwingConstants.RIGHT);
+        lblContador = new JLabel(
+                "0 aplicaciones instaladas", SwingConstants.RIGHT);
+
         TemaSteam.estilizarLabel(lblContador);
-        lblContador.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
+        lblContador.setBorder(
+                BorderFactory.createEmptyBorder(0, 12, 0, 0));
 
         JPanel panelDerecha = new JPanel(new BorderLayout());
         TemaSteam.estilizarPanel(panelDerecha);
+
         panelDerecha.add(panelFiltro, BorderLayout.CENTER);
         panelDerecha.add(lblContador, BorderLayout.EAST);
-        
+
         panelSuperior.add(lblTitulo, BorderLayout.WEST);
         panelSuperior.add(panelDerecha, BorderLayout.EAST);
+
         add(panelSuperior, BorderLayout.NORTH);
 
         // 2. Tabla de juegos
-        String[] columnas = { "Icono", "Nombre", "Categoría", "Peso (MB)", "Desarrollador" };
+        String[] columnas = {
+                "Icono",
+                "Nombre",
+                "Categoría",
+                "Peso (MB)",
+                "Desarrollador",
+                "Estado"
+        };
+
         modelo = new DefaultTableModel(columnas, 0) {
+
             private static final long serialVersionUID = 1L;
 
             @Override
@@ -133,24 +150,36 @@ public class PanelBiblioteca extends JPanel {
         JScrollPane scroll = new JScrollPane(tabla);
         TemaSteam.estilizarTabla(tabla, scroll);
 
-        DefaultTableCellRenderer centrado = new DefaultTableCellRenderer();
+        DefaultTableCellRenderer centrado =
+                new DefaultTableCellRenderer();
+
         centrado.setHorizontalAlignment(SwingConstants.CENTER);
+
         tabla.getColumnModel().getColumn(2).setCellRenderer(centrado);
         tabla.getColumnModel().getColumn(3).setCellRenderer(centrado);
+        tabla.getColumnModel().getColumn(5).setCellRenderer(centrado);
 
         add(scroll, BorderLayout.CENTER);
 
-        // Botones juegar y desinstalar
-        JPanel panelInferior = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
+        // 3. Botones JUGAR y Desinstalar
+        JPanel panelInferior = new JPanel(
+                new FlowLayout(FlowLayout.CENTER, 15, 5));
+
         TemaSteam.estilizarPanel(panelInferior);
 
         btnEjecutar = new JButton("▶  JUGAR");
-        TemaSteam.estilizarBoton(btnEjecutar, TemaSteam.VERDE_STEAM);
-        btnEjecutar.addActionListener(e -> ejecutarJuegoSeleccionado());
+        TemaSteam.estilizarBoton(
+                btnEjecutar, TemaSteam.VERDE_STEAM);
+
+        btnEjecutar.addActionListener(
+                e -> ejecutarJuegoSeleccionado());
 
         btnDesinstalar = new JButton("🗑  Desinstalar");
-        TemaSteam.estilizarBoton(btnDesinstalar, TemaSteam.ROJO_PELIGRO);
-        btnDesinstalar.addActionListener(e -> desinstalarJuegoSeleccionado());
+        TemaSteam.estilizarBoton(
+                btnDesinstalar, TemaSteam.ROJO_PELIGRO);
+
+        btnDesinstalar.addActionListener(
+                e -> desinstalarJuegoSeleccionado());
 
         panelInferior.add(btnEjecutar);
         panelInferior.add(btnDesinstalar);
@@ -160,98 +189,160 @@ public class PanelBiblioteca extends JPanel {
         actualizarTabla();
     }
 
-    public void setOnBibliotecaModificada(Runnable onBibliotecaModificada) {
+    public void setOnBibliotecaModificada(
+            Runnable onBibliotecaModificada) {
+
         this.onBibliotecaModificada = onBibliotecaModificada;
     }
 
     public void actualizarTabla() {
+
         modelo.setRowCount(0);
         juegosBiblioteca.clear();
-        
-        String categoriaSeleccionada = (comboFiltroCategoria != null)
+
+        String categoriaSeleccionada =
+                (comboFiltroCategoria != null)
                 ? (String) comboFiltroCategoria.getSelectedItem()
                 : "Todas";
-        String textoBusqueda = (txtFiltro != null)
+
+        String textoBusqueda =
+                (txtFiltro != null)
                 ? txtFiltro.getText().trim().toLowerCase()
                 : "";
 
         List<Juego> lista = usuarioActual.getBiblioteca();
+
         for (Juego j : lista) {
-            boolean coincideCategoria = "Todas".equals(categoriaSeleccionada)
-                    || j.getCategoria().name().equals(categoriaSeleccionada);
-            boolean coincideNombre = textoBusqueda.isEmpty()
-                    || j.getNombre().toLowerCase().contains(textoBusqueda);
+
+            boolean coincideCategoria =
+                    "Todas".equals(categoriaSeleccionada)
+                    || j.getCategoria().name().equals(
+                            categoriaSeleccionada);
+
+            boolean coincideNombre =
+                    textoBusqueda.isEmpty()
+                    || j.getNombre().toLowerCase().contains(
+                            textoBusqueda);
 
             if (coincideCategoria && coincideNombre) {
+
                 juegosBiblioteca.add(j);
-                String nombreDev = (j.getDesarrollador() != null) ? j.getDesarrollador().getNombre() : "Desconocido";
+
+                String nombreDev =
+                        (j.getDesarrollador() != null)
+                        ? j.getDesarrollador().getNombre()
+                        : "Desconocido";
 
                 modelo.addRow(new Object[] {
                         j.getIcono(),
                         j.getNombre(),
                         j.getCategoria(),
                         j.getPeso(),
-                        nombreDev
+                        nombreDev,
+                        j.isDisponible()
+                            ? "Disponible"
+                            : "NO DISPONIBLE"
                 });
             }
         }
 
         int total = usuarioActual.getBiblioteca().size();
-        lblContador.setText(total + (total == 1 ? " aplicación instalada" : " aplicaciones instaladas"));
+
+        lblContador.setText(total
+                + (total == 1
+                    ? " aplicación instalada"
+                    : " aplicaciones instaladas"));
     }
 
     private void ejecutarJuegoSeleccionado() {
+
         int fila = tabla.getSelectedRow();
+
         if (fila == -1) {
-            JOptionPane.showMessageDialog(this,
+
+            JOptionPane.showMessageDialog(
+                    this,
                     "Selecciona una aplicación de tu biblioteca para iniciarla.",
                     "Aviso",
                     JOptionPane.WARNING_MESSAGE);
+
             return;
         }
 
         int filaModelo = tabla.convertRowIndexToModel(fila);
         Juego juego = juegosBiblioteca.get(filaModelo);
 
-        juego.setJugadoresSimultaneos(juego.getJugadoresSimultaneos() + 1);
+        // Comprobar si el juego sigue disponible
+        if (!juego.isDisponible()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Este juego ya no está disponible y no se puede ejecutar.",
+                    "NO DISPONIBLE",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        juego.setJugadoresSimultaneos(
+                juego.getJugadoresSimultaneos() + 1);
+
         gestorBD.actualizarEstadisticasJuego(juego);
 
-        JOptionPane.showMessageDialog(this,
-                "Iniciando \"" + juego.getNombre() + "\"...\nJugadores activos ahora: " + juego.getJugadoresSimultaneos(),
+        JOptionPane.showMessageDialog(
+                this,
+                "Iniciando \"" + juego.getNombre()
+                        + "\"...\nJugadores activos ahora: "
+                        + juego.getJugadoresSimultaneos(),
                 "Steam - Ejecutando",
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void desinstalarJuegoSeleccionado() {
+
         int fila = tabla.getSelectedRow();
+
         if (fila == -1) {
-            JOptionPane.showMessageDialog(this,
+
+            JOptionPane.showMessageDialog(
+                    this,
                     "Selecciona una aplicación de tu biblioteca para desinstalarla.",
                     "Aviso",
                     JOptionPane.WARNING_MESSAGE);
+
             return;
         }
 
         int filaModelo = tabla.convertRowIndexToModel(fila);
         Juego juego = juegosBiblioteca.get(filaModelo);
 
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "¿Seguro que quieres desinstalar \"" + juego.getNombre() + "\" de tu biblioteca?",
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "¿Seguro que quieres desinstalar \""
+                        + juego.getNombre()
+                        + "\" de tu biblioteca?",
                 "Confirmar desinstalación",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE);
 
         if (confirm == JOptionPane.YES_OPTION) {
+
             usuarioActual.eliminarJuegoBiblioteca(juego);
-            gestorBD.eliminarJuegoDeBiblioteca(usuarioActual.getNombre(), juego.getNombre());
+
+            gestorBD.eliminarJuegoDeBiblioteca(
+                    usuarioActual.getNombre(),
+                    juego.getNombre());
+
             actualizarTabla();
 
             if (onBibliotecaModificada != null) {
                 onBibliotecaModificada.run();
             }
 
-            JOptionPane.showMessageDialog(this,
-                    "\"" + juego.getNombre() + "\" ha sido desinstalado.",
+            JOptionPane.showMessageDialog(
+                    this,
+                    "\"" + juego.getNombre()
+                            + "\" ha sido desinstalado.",
                     "Desinstalado",
                     JOptionPane.INFORMATION_MESSAGE);
         }

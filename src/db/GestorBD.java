@@ -1,3 +1,4 @@
+
 package db;
 
 import java.awt.Image;
@@ -32,7 +33,6 @@ public class GestorBD {
         }
     }
 
-    
     private Connection conectar() throws SQLException {
         Connection conn = DriverManager.getConnection(URL_DB);
         try (Statement stmt = conn.createStatement()) {
@@ -59,6 +59,7 @@ public class GestorBD {
                 + "jugadores_simultaneos INTEGER DEFAULT 0, "
                 + "ventas INTEGER DEFAULT 0, "
                 + "ruta_icono TEXT, "
+                + "disponible INTEGER NOT NULL DEFAULT 1, "
                 + "FOREIGN KEY (desarrollador) REFERENCES usuarios(nombre) ON DELETE CASCADE"
                 + ");";
 
@@ -75,6 +76,22 @@ public class GestorBD {
             stmt.execute(sqlUsuarios);
             stmt.execute(sqlJuegos);
             stmt.execute(sqlBiblioteca);
+
+            // Añadimos la columna tambien si la base de datos ya existia
+            boolean existeDisponible = false;
+
+            try (ResultSet rs = stmt.executeQuery("PRAGMA table_info(juegos)")) {
+                while (rs.next()) {
+                    if ("disponible".equals(rs.getString("name"))) {
+                        existeDisponible = true;
+                    }
+                }
+            }
+
+            if (!existeDisponible) {
+                stmt.execute("ALTER TABLE juegos ADD COLUMN disponible INTEGER NOT NULL DEFAULT 1");
+            }
+
         } catch (SQLException e) {
             mostrarError("Error al crear las tablas en la base de datos SQLite", e);
         }
@@ -168,11 +185,12 @@ public class GestorBD {
     public List<Juego> obtenerTodosLosJuegos(List<Usuario> usuariosExistentes) {
         List<Juego> juegos = new ArrayList<>();
         Map<String, Usuario> mapaUsuarios = new HashMap<>();
+
         for (Usuario u : usuariosExistentes) {
             mapaUsuarios.put(u.getNombre(), u);
         }
 
-        String sql = "SELECT nombre, peso, categoria, desarrollador, jugadores_simultaneos, ventas, ruta_icono FROM juegos";
+        String sql = "SELECT nombre, peso, categoria, desarrollador, jugadores_simultaneos, ventas, ruta_icono, disponible FROM juegos";
 
         try (Connection conn = conectar();
              PreparedStatement pstmt = conn.prepareStatement(sql);
@@ -192,7 +210,10 @@ public class GestorBD {
                         ? cargarIconoEscalado(rutaIcono, 40, 40)
                         : null;
 
-                juegos.add(new Juego(icono, nombre, peso, cat, dev, jugadores, ventas));
+                Juego juego = new Juego(icono, nombre, peso, cat, dev, jugadores, ventas);
+                juego.setDisponible(rs.getInt("disponible") == 1);
+
+                juegos.add(juego);
             }
         } catch (SQLException e) {
             mostrarError("Error al consultar el catálogo de juegos desde SQLite", e);
@@ -220,6 +241,7 @@ public class GestorBD {
             while (rs.next()) {
                 Usuario u = mapaUsuarios.get(rs.getString("nombre_usuario"));
                 Juego j = mapaJuegos.get(rs.getString("nombre_juego"));
+
                 if (u != null && j != null) {
                     u.agregarJuegoBiblioteca(j);
                 }
@@ -236,16 +258,20 @@ public class GestorBD {
 
         try (Connection conn = conectar();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
             pstmt.setString(1, u.getContraseña());
             pstmt.setString(2, u.getBiografia());
             pstmt.setString(3, u.getEstadoConexion());
+
             if (nuevaRutaAvatar != null) {
                 pstmt.setString(4, nuevaRutaAvatar);
                 pstmt.setString(5, u.getNombre());
             } else {
                 pstmt.setString(4, u.getNombre());
             }
+
             return pstmt.executeUpdate() > 0;
+
         } catch (SQLException e) {
             mostrarError("Error al actualizar el perfil del usuario '" + u.getNombre() + "'", e);
             return false;
@@ -267,9 +293,8 @@ public class GestorBD {
         }
     }
 
-
     public boolean eliminarJuego(String nombreJuego) {
-        String sql = "DELETE FROM juegos WHERE nombre = ?";
+        String sql = "UPDATE juegos SET disponible = 0 WHERE nombre = ? AND disponible = 1";
 
         try (Connection conn = conectar();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -295,10 +320,9 @@ public class GestorBD {
         }
     }
 
- 
-
     public boolean hayUsuariosRegistrados() {
         String sql = "SELECT COUNT(*) FROM usuarios";
+
         try (Connection conn = conectar();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
@@ -338,15 +362,18 @@ public class GestorBD {
 
     private Icon cargarIconoEscalado(String ruta, int ancho, int alto) {
         ImageIcon icono = new ImageIcon(ruta);
+
         if (icono.getIconWidth() <= 0) {
             return null;
         }
+
         Image escalada = icono.getImage().getScaledInstance(ancho, alto, Image.SCALE_SMOOTH);
         return new ImageIcon(escalada);
     }
 
     private void mostrarError(String contexto, SQLException e) {
         System.err.println(contexto + ": " + e.getMessage());
+
         JOptionPane.showMessageDialog(
                 null,
                 contexto + ".\nDetalle técnico: " + e.getMessage(),

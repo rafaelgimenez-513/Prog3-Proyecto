@@ -217,7 +217,7 @@ public class PanelTienda extends JPanel {
             boolean coincideCategoria = "Todas".equals(filtro) || j.getCategoria().name().equals(filtro);
             boolean coincideNombre = textoBusqueda.isEmpty() || j.getNombre().toLowerCase().contains(textoBusqueda);
 
-            if (coincideCategoria && coincideNombre) {
+            if (j.isDisponible() && coincideCategoria && coincideNombre)  {
                 juegosMostrados.add(j);
                 String nombreDev = (j.getDesarrollador() != null) ? j.getDesarrollador().getNombre() : "Desconocido";
                 String estado = usuarioActual.getBiblioteca().contains(j) ? "En biblioteca" : "Disponible";
@@ -255,6 +255,11 @@ public class PanelTienda extends JPanel {
 
         int filaModelo = tabla.convertRowIndexToModel(filaSeleccionada);
         Juego juegoSeleccionado = juegosMostrados.get(filaModelo);
+        if (!juegoSeleccionado.isDisponible()) {
+            JOptionPane.showMessageDialog(this,
+                    "Este juego ya no está disponible.");
+            return;
+        }
 
         if (usuarioActual.getBiblioteca().contains(juegoSeleccionado)) {
             JOptionPane.showMessageDialog(this,
@@ -291,9 +296,24 @@ public class PanelTienda extends JPanel {
                     });
                 }
 
-                SwingUtilities.invokeLater(() -> {
-                    usuarioActual.agregarJuegoBiblioteca(juegoSeleccionado);
-                    juegoSeleccionado.setVentas(juegoSeleccionado.getVentas() + 1);
+                
+                 SwingUtilities.invokeLater(() -> {
+
+                        if (!juegoSeleccionado.isDisponible()) {
+                            descargando = false;
+                            btnDescargar.setEnabled(true);
+                            barraProgreso.setString("No disponible");
+                            lblEstadoDescarga.setText("El juego fue retirado durante la descarga.");
+                            actualizarTabla();
+                            return;
+                        }
+
+                        usuarioActual.agregarJuegoBiblioteca(juegoSeleccionado);
+                        juegoSeleccionado.setVentas(juegoSeleccionado.getVentas() + 1);
+
+                        
+                        
+                    
                     gestorBD.agregarJuegoABiblioteca(usuarioActual.getNombre(), juegoSeleccionado.getNombre());
                     gestorBD.actualizarEstadisticasJuego(juegoSeleccionado);
 

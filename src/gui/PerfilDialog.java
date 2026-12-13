@@ -1,3 +1,4 @@
+
 package gui;
 
 import java.awt.BorderLayout;
@@ -318,7 +319,7 @@ public class PerfilDialog extends JDialog {
             int ventasTotales = 0;
             int publicados = 0;
             for (Juego j : listaJuegos) {
-                if (j.getDesarrollador() != null && j.getDesarrollador().equals(usuario)) {
+                if (j.isDisponible() && j.getDesarrollador() != null && j.getDesarrollador().equals(usuario)) {
                     publicados++;
                     ventasTotales += j.getVentas();
                 }
@@ -326,7 +327,13 @@ public class PerfilDialog extends JDialog {
             gridStats.add(crearTarjetaDato("PUBLICADOS / VENTAS",
                     publicados + " apps (" + ventasTotales + " ventas)", new Color(139, 195, 74)));
         } else if (usuario.getTipoUsuario() == TipoUsuario.ADMINISTRADOR && listaJuegos != null) {
-            gridStats.add(crearTarjetaDato("CATÁLOGO GLOBAL", listaJuegos.size() + " apps", TemaSteam.AZUL_STEAM));
+            int juegosDisponibles = 0;
+            for (Juego j : listaJuegos) {
+                if (j.isDisponible()) {
+                    juegosDisponibles++;
+                }
+            }
+            gridStats.add(crearTarjetaDato("CATÁLOGO GLOBAL", juegosDisponibles + " apps", TemaSteam.AZUL_STEAM));
         } else {
             gridStats.add(crearTarjetaDato("CATEGORÍA FAVORITA", catFavorita, new Color(139, 195, 74)));
         }
@@ -372,7 +379,7 @@ public class PerfilDialog extends JDialog {
         List<Juego> juegosMostrar = new ArrayList<>();
         if (esDev && listaJuegos != null) {
             for (Juego j : listaJuegos) {
-                if (j.getDesarrollador() != null && j.getDesarrollador().equals(usuario)) {
+                if (j.isDisponible() && j.getDesarrollador() != null && j.getDesarrollador().equals(usuario)) {
                     juegosMostrar.add(j);
                 }
             }
@@ -455,7 +462,7 @@ public class PerfilDialog extends JDialog {
                 Path destino = Paths.get(carpeta.getPath(), origen.getName());
                 if (!origen.toPath().toAbsolutePath().equals(destino.toAbsolutePath())) {
                     Files.copy(origen.toPath(), destino, StandardCopyOption.REPLACE_EXISTING);
-                    destino.toFile().deleteOnExit();
+                    ;
                 }
             } catch (IOException ex) {
                 ex.printStackTrace();

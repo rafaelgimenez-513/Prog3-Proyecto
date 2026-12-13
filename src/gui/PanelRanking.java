@@ -157,8 +157,9 @@ public class PanelRanking extends JPanel {
         int posicion = 1;
 
         for (Juego juego : juegosOrdenados) {
-            if (categoriaSeleccionada.equals("Todas") ||
-                    juego.getCategoria().name().equals(categoriaSeleccionada)) {
+            if (juego.isDisponible() &&
+                    (categoriaSeleccionada.equals("Todas") ||
+                    juego.getCategoria().name().equals(categoriaSeleccionada))) {
 
                 juegosMostrados.add(juego);
                 modelo.addRow(new Object[] {
